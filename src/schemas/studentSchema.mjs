@@ -6,8 +6,8 @@ const studentSchema = mongoose.Schema({
         required:true
     },
     status_student: {
-        type:String,
-        required:true
+        type:Boolean,
+        default:false
     },
     photo_student: {
         type:String,
