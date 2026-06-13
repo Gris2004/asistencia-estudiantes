@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Asistencia</title>
+
+    <!-- Hoja de estilos -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Control de Asistencia de Estudiantes</h1>
+    </header>
+
+    <main>
+
+        <!-- Lista de estudiantes -->
+        <section id="students-section">
+
+            <h2>Lista de estudiantes</h2>
+
+            <div id="students-container">
+
+                <!--
+                    Los estudiantes se insertarán aquí
+                    dinámicamente desde app.js
+
+                    Ejemplo:
+
+                    <article class="student-card">
+                        <img src="/photos/foto.png" alt="Foto del estudiante">
+
+                        <h3>Nombre del estudiante</h3>
+
+                        <div class="buttons">
+                            <button>Asistencia</button>
+                            <button>Falta</button>
+                        </div>
+                    </article>
+                -->
+
+            </div>
+
+        </section>
+
+        <!-- Resumen -->
+        <section id="summary-section">
+
+            <h2>Resumen</h2>
+
+            <div id="summary-container">
+
+                <p>
+                    Asistieron:
+                    <span id="attendance-count">0</span>
+                </p>
+
+                <p>
+                    Faltaron:
+                    <span id="absence-count">0</span>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Archivo JavaScript principal -->
+    <script src="app.js"></script>
+
+</body>
+</html>
