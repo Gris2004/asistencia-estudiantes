@@ -1,25 +1,41 @@
-const studentsContainer = document.getElementById('studentsContainer');
+const API_URL = '/api/students';
 
-const totalPresent = document.getElementById('totalPresent');
-const totalAbsent = document.getElementById('totalAbsent');
+const studentsContainer = document.getElementById('students-container');
+const attendanceCount = document.getElementById('attendance-count');
+const absenceCount = document.getElementById('absence-count');
 
 let students = [];
 
+
+/*
+|--------------------------------------------------------------------------
+| Obtener estudiantes
+|--------------------------------------------------------------------------
+*/
 async function loadStudents() {
     try {
+        const response = await fetch(API_URL);
 
-        const response = await fetch('/api/students');
+        if (!response.ok) {
+            throw new Error('No se pudieron obtener los estudiantes');
+        }
 
         students = await response.json();
 
         renderStudents();
-        updateStatistics();
+        updateSummary();
 
     } catch (error) {
         console.error(error);
     }
 }
 
+
+/*
+|--------------------------------------------------------------------------
+| Mostrar estudiantes
+|--------------------------------------------------------------------------
+*/
 function renderStudents() {
 
     studentsContainer.innerHTML = '';
@@ -27,83 +43,147 @@ function renderStudents() {
     students.forEach(student => {
 
         const card = document.createElement('article');
-
         card.classList.add('student-card');
 
         card.innerHTML = `
             <img
                 src="${student.photo_student}"
-                alt="${student.name_student}"
-                width="150"
+                alt="Foto de ${student.name_student}"
+                class="student-photo"
             >
 
             <h3>${student.name_student}</h3>
 
-            <p>
-                Estado:
-                <strong>
-                    ${student.status_student ? 'Asistió' : 'Faltó'}
-                </strong>
-            </p>
+            <div class="buttons">
 
-            <button class="present-btn">
-                Asistió
-            </button>
+                <button
+                    class="attendance-btn"
+                    data-id="${student._id}"
+                >
+                    Asistencia
+                </button>
 
-            <button class="absent-btn">
-                Faltó
-            </button>
+                <button
+                    class="absence-btn"
+                    data-id="${student._id}"
+                >
+                    Falta
+                </button>
+
+            </div>
         `;
-
-        const presentBtn = card.querySelector('.present-btn');
-
-        const absentBtn = card.querySelector('.absent-btn');
-
-        presentBtn.addEventListener('click', () => {
-            changeStatus(student._id, true);
-        });
-
-        absentBtn.addEventListener('click', () => {
-            changeStatus(student._id, false);
-        });
 
         studentsContainer.appendChild(card);
     });
+
+    addButtonEvents();
 }
 
-async function changeStatus(id, status) {
+
+/*
+|--------------------------------------------------------------------------
+| Eventos de botones
+|--------------------------------------------------------------------------
+*/
+function addButtonEvents() {
+
+    const attendanceButtons =
+        document.querySelectorAll('.attendance-btn');
+
+    const absenceButtons =
+        document.querySelectorAll('.absence-btn');
+
+
+    attendanceButtons.forEach(button => {
+
+        button.addEventListener('click', async () => {
+
+            const id = button.dataset.id;
+
+            await updateStudentStatus(id, true);
+        });
+    });
+
+
+    absenceButtons.forEach(button => {
+
+        button.addEventListener('click', async () => {
+
+            const id = button.dataset.id;
+
+            await updateStudentStatus(id, false);
+        });
+    });
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| Actualizar estado
+|--------------------------------------------------------------------------
+*/
+async function updateStudentStatus(id, status) {
 
     try {
 
-        await fetch(`/api/students/${id}/status`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                status
-            })
-        });
+        const response = await fetch(
+            `${API_URL}/${id}/status`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    status: status
+                })
+            }
+        );
 
-        await loadStudents();
+        if (!response.ok) {
+            throw new Error('Error al actualizar estado');
+        }
+
+        const updatedStudent = await response.json();
+
+        const index = students.findIndex(
+            student => student._id === id
+        );
+
+        if (index !== -1) {
+            students[index] = updatedStudent;
+        }
+
+        updateSummary();
 
     } catch (error) {
         console.error(error);
     }
 }
 
-function updateStatistics() {
 
-    const present = students.filter(
-        student => student.status_student
+/*
+|--------------------------------------------------------------------------
+| Resumen
+|--------------------------------------------------------------------------
+*/
+function updateSummary() {
+
+    const attended = students.filter(
+        student => student.status_student === true
     ).length;
 
     const absent = students.filter(
-        student => !student.status_student
+        student => student.status_student === false
     ).length;
 
-    totalPresent.textContent = present;
-    totalAbsent.textContent = absent;
+    attendanceCount.textContent = attended;
+    absenceCount.textContent = absent;
 }
 
+
+/*
+|--------------------------------------------------------------------------
+| Inicio
+|--------------------------------------------------------------------------
+*/
 loadStudents();
